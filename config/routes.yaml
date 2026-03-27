@@ -1,0 +1,4 @@
+#test:
+#    path: /api/currencies/{referenceId}/stock/plan
+#    methods: PUT
+#    controller: Controller\StockPlanController::update

@@ -1,0 +1,25 @@
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../app/'
+        exclude:
+            - '../app/Kernel.php'
+
+    Controller\:
+        resource: '../src/Controller/'
+        tags: ['controller.service_arguments']
+
+    Event\:
+        resource: '../src/Event/'
+
+    Service\:
+        resource: '../src/Service/'
+
+    App\Event\Subscriber\TokenSubscriber:
+        tags: [kernel.event_listener]
+
