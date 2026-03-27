@@ -87,6 +87,7 @@ readonly class TracksImporter
                     'name' => $track['name'],
                     'type' => $track['mix_name'],
                     'sampleUrl' => $track['sample_url'] ?? null,
+                    'imageUrl' => $track['image']['uri'] ?? null,
                     'artists' => $artists,
                     'label' => $label,
                 ];
