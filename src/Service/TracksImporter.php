@@ -3,19 +3,33 @@
 namespace Service;
 
 use Event\Message\CreateTrackMessage;
+use GuzzleHttp\Client;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Throwable;
 use DateInterval;
 use DateTimeImmutable;
 
-readonly class TracksImporter
+class TracksImporter
 {
+    private Client $httpClient;
+
     public function __construct(
         private LoggerInterface $logger,
         private MessageBusInterface $eventEmitter,
     )
-    {}
+    {
+        $this->httpClient = new Client([
+            'headers' => [
+                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36',
+                'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language' => 'en-US,en;q=0.9',
+                'Referer' => 'https://example.com/',
+            ],
+            'cookies' => true,
+            'allow_redirects' => true,
+        ]);
+    }
 
     public function import(int $categoryId, string $releaseDateFrom, string $releaseDateTo): void
     {
@@ -32,7 +46,7 @@ readonly class TracksImporter
 
                     try {
                         $tracks = $this->extractContents($pageLink);
-
+                        
                         if ($tracks) {
                             $this->processTracks($tracks);
                         } else {
@@ -84,6 +98,7 @@ readonly class TracksImporter
 
                 $trackComposite = [
                     'id' => $track['id'],
+                    'releaseDate' => $track['publish_date'],
                     'name' => $track['name'],
                     'type' => $track['mix_name'],
                     'sampleUrl' => $track['sample_url'] ?? null,
@@ -118,7 +133,9 @@ readonly class TracksImporter
 
     private function extractContents(string $link): array
     {
-        $contents = file_get_contents($link);
+        $request = $this->httpClient->get($link);
+        $contents = $request->getBody()->getContents();
+
         preg_match('/NEXT_DATA[^>]*>([^<]*)</im', $contents, $results);
         if ($results[1]) {
             $results = $results[1];

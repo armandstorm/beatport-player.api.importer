@@ -24,6 +24,6 @@ docker exec -it beatport-player-api-importer-php-1 php bin/console doctrine:migr
 
 docker exec -it beatport-player-api-importer-php-1 php bin/console messenger:consume bus-2
 
-docker exec -it beatport-player-api-importer-php-1 php bin/console server:
+docker exec -it beatport-player-api-importer-php-1 php bin/console tracks:import
 ```
 
